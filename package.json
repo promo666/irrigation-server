@@ -1,0 +1,8 @@
+{
+  "name": "irrigation-server",
+  "version": "1.0.0",
+  "description": "Internet relay for the farm irrigation hub",
+  "main": "irrigation-server.js",
+  "scripts": { "start": "node irrigation-server.js" },
+  "engines": { "node": ">=18" }
+}

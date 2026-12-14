@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0D1B1E">
+<title>Irrigation / الري</title>
+<style>
+:root{
+  --bg:#EEF3F1;--surface:#FFFFFF;--surface-2:#F3F7F5;--line:#D5E0DB;--ink:#10231E;--muted:#5A6E66;
+  --water:#0E7CB8;--water-2:#7CC8EE;--leaf:#3F8F3A;--amber:#B86E00;--bad:#C0362C;--on-accent:#FFFFFF;
+  --soil-dry:#D7B98A;--soil-wet:#4F6B3A;--pipe:#B9C9C3;--grid:rgba(16,35,30,.06);
+  --shadow:0 1px 2px rgba(16,35,30,.06),0 8px 24px rgba(16,35,30,.06);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans",Tahoma,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0D1B1E;--surface:#13262A;--surface-2:#183036;--line:#24434A;--ink:#E4F0EE;--muted:#92ABA8;
+  --water:#4FB8EE;--water-2:#1F5F80;--leaf:#7BC96F;--amber:#F0B54A;--bad:#F2736A;--on-accent:#06202B;
+  --soil-dry:#8C7550;--soil-wet:#3B5A33;--pipe:#2E525A;--grid:rgba(228,240,238,.05);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#0D1B1E;--surface:#13262A;--surface-2:#183036;--line:#24434A;--ink:#E4F0EE;--muted:#92ABA8;
+  --water:#4FB8EE;--water-2:#1F5F80;--leaf:#7BC96F;--amber:#F0B54A;--bad:#F2736A;--on-accent:#06202B;
+  --soil-dry:#8C7550;--soil-wet:#3B5A33;--pipe:#2E525A;--grid:rgba(228,240,238,.05);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,figure{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.mono{font-family:var(--mono);font-size:.92em}
+.muted{color:var(--muted)}
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+
+/* header */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo{width:34px;height:34px;flex:none}
+.brand h1{font-size:17px;font-weight:750;letter-spacing:-.01em;line-height:1.15}
+.brand p{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:600;white-space:nowrap}
+.link i{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 22%,transparent)}
+.link.on i{background:var(--leaf);box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 22%,transparent);animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--leaf) 0%,transparent)}}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;flex:none}
+.langbtn{width:auto;padding:0 12px;font-weight:700;font-size:13px}
+
+/* layout */
+main{padding-block:18px 8px}
+.view{display:grid;gap:16px}
+.cols{display:grid;gap:16px;align-items:start}
+@media (min-width:980px){.cols{grid-template-columns:minmax(0,1fr) 360px}}
+.stack{display:grid;gap:16px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 0}
+.card-h h2{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-b{padding:12px 16px 16px}
+.sub{font-size:12.5px;color:var(--muted)}
+
+/* hero */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hero h2{font-size:clamp(26px,6vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.hero p{color:var(--muted);margin-top:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:650;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.badge.water{background:color-mix(in srgb,var(--water) 16%,transparent);color:var(--water)}
+.badge.leaf{background:color-mix(in srgb,var(--leaf) 16%,transparent);color:var(--leaf)}
+.badge.amber{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+
+/* buttons */
+.btn{border:1px solid transparent;border-radius:12px;min-height:44px;padding:9px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .2s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--water);color:var(--on-accent)}
+.btn.leaf{background:var(--leaf);color:var(--on-accent)}
+.btn.ghost{background:var(--surface);border-color:var(--line)}
+.btn.danger{background:#C0362C;color:#fff}
+.btn.armed{background:var(--amber);color:#201400}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13.5px;border-radius:10px}
+.btn.block{width:100%}
+
+/* system diagram */
+.diagram{padding:4px 8px 10px}
+.diagram svg{display:block;width:100%;height:auto;direction:ltr}
+.dg-grid{stroke:var(--grid)}
+.pipe{fill:none;stroke:var(--pipe);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.flow{fill:none;stroke:var(--water);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 10;opacity:0;transition:opacity .4s}
+.flow.on{opacity:1;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.wire{fill:none;stroke:var(--pipe);stroke-width:2;stroke-dasharray:3 5}
+.wire.on{stroke:var(--amber);animation:flow 1.4s linear infinite}
+.node-bg{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.node-tx{fill:var(--ink);font:650 12.5px var(--font)}
+.node-sm{fill:var(--muted);font:500 11.5px var(--font)}
+.tank-wall{fill:var(--surface-2);stroke:var(--ink);stroke-width:2}
+.tank-water{fill:var(--water);transition:y .8s,height .8s}
+.pump-body{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.pump-blade{fill:var(--muted);transform-box:fill-box;transform-origin:center}
+.running .pump-blade{fill:var(--water);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bolt{fill:var(--muted)}
+.powered .bolt{fill:var(--amber)}
+.valve{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;transition:fill .3s}
+.valve.open{fill:var(--water);stroke:var(--water)}
+.plot-r{stroke:var(--line);stroke-width:1.5;transition:fill .8s}
+.plot-r.active{stroke:var(--water);stroke-width:3}
+.plot-tx{fill:#fff;font:750 14px var(--font);paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px}
+.plot-sm{fill:#fff;font:600 11.5px var(--font);opacity:.92}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:4px;border-radius:2px;background:var(--pipe)}
+.legend i.w{background:var(--water)}
+.legend i.p{background:var(--amber);height:2px}
+
+/* metric tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{padding:12px 14px;display:grid;gap:4px}
+.tile span{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tile b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile small{font-size:12px;color:var(--muted)}
+.tile.dim b{color:var(--muted)}
+
+/* quarters */
+.quarters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:640px){.quarters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:980px){.quarters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1120px){.quarters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.q{padding:14px;display:grid;gap:10px;position:relative;overflow:hidden}
+.q.watering{border-color:var(--water);box-shadow:0 0 0 1px var(--water),var(--shadow)}
+.q-h{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.q-h b{font-size:14px;font-weight:750}
+.ring{position:relative;width:96px;height:96px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .trk{fill:none;stroke:var(--surface-2);stroke-width:9}
+.ring .val{fill:none;stroke:var(--leaf);stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1),stroke .4s}
+.q.dry .ring .val{stroke:var(--amber)}
+.q.watering .ring .val{stroke:var(--water)}
+.ring .tick{stroke:var(--ink);stroke-width:2;opacity:.55}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.ring strong{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.ring em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.spark{width:100%;height:28px;display:block}
+.spark path{fill:none;stroke:var(--muted);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.q.watering .spark path{stroke:var(--water)}
+.q.none .ring,.q.none .spark{opacity:.35}
+.q .btn{width:100%}
+
+/* tank */
+.tank-row{display:flex;gap:18px;align-items:center}
+.vessel{position:relative;width:76px;height:136px;flex:none;border:2.5px solid var(--ink);border-top:0;border-radius:4px 4px 16px 16px;overflow:hidden;background:var(--surface-2)}
+.vessel .fill{position:absolute;inset-inline:0;bottom:0;height:0;background:var(--water);transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.vessel .fill::before{content:"";position:absolute;left:50%;top:0;width:220px;height:220px;margin:-213px 0 0 -110px;border-radius:42%;background:var(--surface-2);animation:spin 9s linear infinite}
+.vessel .lv{position:absolute;inset-inline:0;height:0;border-top:1.5px dashed var(--ink);opacity:.5;z-index:1}
+.vessel .lv.lo{border-color:var(--bad);opacity:.9}
+.big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin-top:8px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:650;text-align:end}
+
+/* power switch */
+.switch{position:relative;width:60px;height:34px;border-radius:999px;border:0;padding:0;background:var(--line);cursor:pointer;flex:none;transition:background .25s}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:inset-inline-start .25s}
+.switch.on{background:var(--leaf)}
+.switch.on::after{inset-inline-start:29px}
+.switch.armed{box-shadow:0 0 0 3px var(--amber)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.hint.armed{color:var(--amber);font-weight:700}
+
+/* weather */
+.rainbar{display:flex;gap:3px;height:42px;align-items:flex-end;margin-top:10px}
+.rainbar i{flex:1;border-radius:3px 3px 1px 1px;background:var(--water);opacity:.85;min-height:3px;transition:height .8s}
+.rainbar.likely i{background:var(--amber)}
+
+/* activity log */
+.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.log li{display:grid;grid-template-columns:62px 10px 1fr;gap:8px;align-items:start;padding:7px 0;font-size:13px;border-top:1px solid var(--line)}
+.log li:first-child{border-top:0}
+.log time{color:var(--muted);font-family:var(--mono);font-size:11.5px;padding-top:2px}
+.log .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--muted)}
+.log .water .dot{background:var(--water)}.log .leaf .dot{background:var(--leaf)}.log .amber .dot{background:var(--amber)}.log .bad .dot{background:var(--bad)}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+
+/* alerts */
+.alerts{display:grid;gap:8px}
+.alerts:empty{display:none}
+.alert{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--amber) 14%,var(--surface));color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 30%,transparent)}
+.alert.bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface));color:var(--bad);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+
+/* boards */
+.page-h{display:grid;gap:4px}
+.page-h h2{font-size:clamp(24px,5vw,32px);font-weight:800;letter-spacing:-.02em}
+.dev{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.dev:first-child{border-top:0}
+.dev-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--water);flex:none}
+.dev.new .dev-ic{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.dev-m{flex:1;min-width:0}
+.dev-code{font-weight:750;font-family:var(--mono);font-size:15px}
+.dev-s{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px}
+.st{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-inline-end:5px;vertical-align:1px}
+.st.on{background:var(--leaf)}
+
+/* forms */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:16px}
+input:focus,select:focus{border-color:var(--water);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--water) 22%,transparent)}
+.msg{font-size:13.5px;min-height:20px;color:var(--muted)}
+.msg.ok{color:var(--leaf);font-weight:700}
+.msg.bad{color:var(--bad);font-weight:700}
+.photo{height:110px;border-radius:12px;overflow:hidden;background:var(--surface-2);margin-bottom:10px;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo figcaption{position:absolute;inset:auto 0 0;padding:16px 12px 7px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+
+/* tabs */
+.tabbar{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.tab{background:none;border:0;border-radius:13px;min-height:48px;min-width:96px;padding:4px 14px;display:grid;justify-items:center;align-content:center;gap:1px;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer}
+.tab .ic{width:21px;height:21px}
+.tab[aria-current=page]{color:var(--on-accent);background:var(--water)}
+
+/* sheets, toast */
+.sheet{position:fixed;inset:0;z-index:30;display:grid;place-items:end center;background:rgba(4,12,14,.6);backdrop-filter:blur(3px)}
+.sheet form{width:min(100%,420px);background:var(--surface);border-radius:22px 22px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;animation:up .22s ease-out}
+@media (min-width:600px){.sheet{place-items:center}.sheet form{border-radius:22px}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.sheet h3{font-size:21px;font-weight:800}
+.sheet input{text-align:center;font-size:24px;letter-spacing:.25em;font-family:var(--mono)}
+.toast{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;margin:0 auto;max-width:400px;padding:11px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:#C0362C;color:#fff}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.6 4.3 6 7.7 6 10.6A6 6 0 0 1 6 13.6C6 10.7 8.4 7.3 12 3z"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+ <symbol id="i-pump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12 8 6M12 12l6 2M12 12l-2 7"/></symbol>
+ <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></symbol>
+ <symbol id="i-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+ <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+ <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--water)"/><path d="M17 7c4 4.8 6.6 8.5 6.6 11.7a6.6 6.6 0 0 1-13.2 0C10.4 15.5 13 11.8 17 7z" fill="var(--on-accent)"/><path d="M13.5 19.5c.4 1.8 1.7 3 3.5 3.3" fill="none" stroke="var(--water)" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div><h1 data-t="title"></h1><p data-t="subtitle"></p></div>
+  </div>
+  <span class="link" id="link"><i></i><span id="linkTxt"></span><span class="num" id="linkMs"></span></span>
+  <button class="iconbtn" id="themeBtn" type="button"><svg class="ic"><use href="#i-moon"/></svg></button>
+  <button class="iconbtn langbtn" id="langBtn" type="button"></button>
+</div></header>
+
+<main class="wrap">
+<!-- OVERVIEW -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div><h2 id="heroTitle">--</h2><p id="heroSub"></p></div>
+    <button class="btn danger" id="stopAll" type="button"><svg class="ic"><use href="#i-stop"/></svg><span id="stopAllTxt"></span></button>
+  </div>
+  <div class="alerts" id="alerts" aria-live="polite"></div>
+
+  <div class="cols">
+    <div class="stack">
+      <article class="card">
+        <div class="card-h"><h2><svg class="ic"><use href="#i-drop"/></svg><span data-t="system"></span></h2><span class="badge" id="sysBadge"></span></div>
+        <div class="diagram">
+          <svg viewBox="0 0 420 240" role="img" id="dg">
+            <defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" class="dg-grid"/></pattern>
+              <clipPath id="tankClip"><rect x="18" y="62" width="62" height="126" rx="4"/></clipPath></defs>
+            <rect width="420" height="240" fill="url(#gp)"/>
+            <!-- pipes -->
+            <path class="pipe" d="M80 172H130"/>
+            <path class="pipe" d="M166 172H206"/>
+            <path class="pipe" d="M206 30V210"/>
+            <path class="pipe" d="M206 30H308M206 90H308M206 150H308M206 210H308"/>
+            <!-- water flow overlays -->
+            <path class="flow" id="fA" d="M80 172H130"/>
+            <path class="flow" id="fB" d="M166 172H206"/>
+            <path class="flow" id="fM1" d="M206 172V30H308"/>
+            <path class="flow" id="fM2" d="M206 172V90H308"/>
+            <path class="flow" id="fM3" d="M206 172V150H308"/>
+            <path class="flow" id="fM4" d="M206 172V210H308"/>
+            <!-- power -->
+            <path class="wire" id="wire" d="M148 66V150"/>
+            <g id="pwrNode"><circle cx="148" cy="48" r="17" class="node-bg"/><path class="bolt" d="M150 37l-8 13h6l-2 9 8-13h-6l2-9z"/></g>
+            <text x="172" y="44" class="node-tx" data-t="dgPower"></text><text x="172" y="57" class="node-sm" id="dgPwr"></text>
+            <!-- tank -->
+            <rect x="18" y="62" width="62" height="126" rx="4" class="tank-wall"/>
+            <rect id="dgWater" x="18" y="188" width="62" height="0" class="tank-water" clip-path="url(#tankClip)"/>
+            <text x="49" y="212" text-anchor="middle" class="node-tx" data-t="dgTank"></text>
+            <text x="49" y="226" text-anchor="middle" class="node-sm num" id="dgTankV"></text>
+            <!-- pump -->
+            <g id="pumpG"><circle cx="148" cy="172" r="18" class="pump-body"/>
+              <path class="pump-blade" d="M148 172l-3-11a3 3 0 0 1 6 0zM148 172l10 5a3 3 0 0 1-3 5zM148 172l-7 8a3 3 0 0 1-3-5z"/></g>
+            <text x="148" y="208" text-anchor="middle" class="node-tx" data-t="dgPump"></text>
+            <!-- valves and plots -->
+            <g id="valves"></g>
+          </svg>
+        </div>
+        <div class="legend"><span><i class="w"></i><span data-t="lgWater"></span></span><span><i></i><span data-t="lgPipe"></span></span><span><i class="p"></i><span data-t="lgPower"></span></span></div>
+      </article>
+
+      <div class="tiles">
+        <div class="card tile" id="tTank"><span><svg class="ic"><use href="#i-drop"/></svg><span data-t="tTank"></span></span><b class="num">--</b><small></small></div>
+        <div class="card tile" id="tPower"><span><svg class="ic"><use href="#i-bolt"/></svg><span data-t="tPower"></span></span><b>--</b><small></small></div>
+        <div class="card tile" id="tPump"><span><svg class="ic"><use href="#i-pump"/></svg><span data-t="tPump"></span></span><b>--</b><small></small></div>
+        <div class="card tile" id="tRain"><span><svg class="ic"><use href="#i-rain"/></svg><span data-t="tRain"></span></span><b class="num">--</b><small></small></div>
+      </div>
+
+      <div class="quarters" id="quarters"></div>
+    </div>
+
+    <aside class="stack">
+      <article class="card">
+        <div class="card-h"><h2><svg class="ic"><use href="#i-drop"/></svg><span data-t="tank"></span></h2><span class="badge" id="tankBadge"></span></div>
+        <div class="card-b">
+          <figure class="photo"><img src="photos/tank.jpg" alt="" onerror="this.parentNode.remove()"><figcaption data-t="capTank"></figcaption></figure>
+          <div class="tank-row">
+            <div class="vessel" id="vessel" role="img"><div class="fill" id="tankFill"></div><span class="lv" id="lvHi"></span><span class="lv lo" id="lvLo"></span></div>
+            <div style="flex:1;min-width:0">
+              <div class="big num" id="tankV">--</div>
+              <dl class="kv"><dt data-t="kvFull"></dt><dd class="num" id="kvFull"></dd><dt data-t="kvStop"></dt><dd class="num" id="kvStop"></dd><dt data-t="kvSensor"></dt><dd class="num" id="kvSensor"></dd></dl>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2><svg class="ic"><use href="#i-bolt"/></svg><span data-t="power"></span></h2>
+          <button class="switch" id="powerBtn" type="button" role="switch" aria-checked="false"></button></div>
+        <div class="card-b">
+          <figure class="photo"><img src="photos/generator.jpg" alt="" onerror="this.parentNode.remove()"><figcaption data-t="capPower"></figcaption></figure>
+          <p id="powerState"></p><p class="hint" id="powerHint"></p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2><svg class="ic"><use href="#i-rain"/></svg><span data-t="weather"></span></h2><b class="num" id="wPct">--</b></div>
+        <div class="card-b"><p class="muted" id="wText"></p><div class="rainbar" id="rainbar"></div></div>
+      </article>
+
+      <article class="card">
+        <div class="card-h"><h2><svg class="ic"><use href="#i-list"/></svg><span data-t="activity"></span></h2><span class="sub" data-t="thisSession"></span></div>
+        <div class="card-b"><ul class="log" id="log"></ul></div>
+      </article>
+    </aside>
+  </div>
+</section>
+
+<!-- BOARDS -->
+<section class="view" id="v-boards" hidden>
+  <div class="page-h"><h2 data-t="boards"></h2><p class="muted" data-t="boardsSub"></p></div>
+  <div class="cols">
+    <article class="card"><div class="card-b" id="devices"></div></article>
+    <article class="card" id="addCard">
+      <div class="card-h"><h2><svg class="ic"><use href="#i-plus"/></svg><span data-t="addTitle"></span></h2></div>
+      <div class="card-b" style="display:grid;gap:12px">
+        <label><span data-t="code"></span><input id="addCode" class="mono" placeholder="S-3FA1" autocomplete="off" autocapitalize="characters" maxlength="6"></label>
+        <label><span data-t="role"></span><select id="addRole"><option value="S" data-t="roleS"></option><option value="T" data-t="roleT"></option><option value="P" data-t="roleP"></option></select></label>
+        <label id="zoneWrap"><span data-t="zone"></span><select id="addZone"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+        <button class="btn primary block" id="addBtn" type="button" data-t="add"></button>
+        <p class="msg" id="addMsg"></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-settings" hidden>
+  <div class="page-h"><h2 data-t="settings"></h2></div>
+  <article class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-leaf"/></svg><span data-t="grpWater"></span></h2></div><div class="card-b"><div class="form">
+    <label><span data-t="sAuto"></span><select id="s_auto"><option value="0" data-t="autoOff"></option><option value="1" data-t="autoOn"></option></select></label>
+    <label><span data-t="sDry"></span><input id="s_dry" type="number" inputmode="numeric" min="1" max="99"></label>
+    <label><span data-t="sTarget"></span><input id="s_tgt" type="number" inputmode="numeric" min="2" max="100"></label>
+    <label><span data-t="sMv"></span><input id="s_mv" type="number" inputmode="numeric" min="1" max="240"></label>
+    <label><span data-t="sMp"></span><input id="s_mp" type="number" inputmode="numeric" min="1" max="120"></label>
+    <label><span data-t="sRain"></span><input id="s_rain" type="number" inputmode="numeric" min="1" max="100"></label>
+  </div></div></article>
+  <article class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-drop"/></svg><span data-t="grpTank"></span></h2></div><div class="card-b"><div class="form">
+    <label><span data-t="sTl"></span><input id="s_tl" type="number" inputmode="numeric" min="1" max="99"></label>
+    <label><span data-t="sTf"></span><input id="s_tf" type="number" inputmode="numeric" min="2" max="100"></label>
+  </div></div></article>
+  <article class="card"><div class="card-h"><h2><svg class="ic"><use href="#i-wifi"/></svg><span data-t="grpNet"></span></h2></div><div class="card-b" style="display:grid;gap:12px">
+    <div class="form"><label><span data-t="mode"></span><select id="s_mode"><option value="0" data-t="modeLocal"></option><option value="1" data-t="modeNet"></option></select></label></div>
+    <button class="btn ghost block" id="scanBtn" type="button"><svg class="ic"><use href="#i-wifi"/></svg><span data-t="scanBtn"></span></button>
+    <select id="s_scan" hidden></select>
+    <div class="form">
+      <label><span data-t="sSsid"></span><input id="s_ssid" autocomplete="off"></label>
+      <label><span data-t="sPass"></span><input id="s_pass" type="password" autocomplete="off"></label>
+      <label><span data-t="sLat"></span><input id="s_lat" class="num" inputmode="decimal"></label>
+      <label><span data-t="sLon"></span><input id="s_lon" class="num" inputmode="decimal"></label>
+      <label><span data-t="sSrv"></span><input id="s_srv" class="num" placeholder="irrigation.example.com" autocomplete="off"></label>
+    </div>
+  </div></article>
+  <button class="btn primary block" id="saveBtn" type="button" data-t="save" style="min-height:52px"></button>
+  <p class="msg" id="cfgMsg"></p>
+</section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab" type="button" data-tab="home"><svg class="ic"><use href="#i-grid"/></svg><span data-t="navHome"></span></button>
+  <button class="tab" type="button" data-tab="boards"><svg class="ic"><use href="#i-chip"/></svg><span data-t="navBoards"></span></button>
+  <button class="tab" type="button" data-tab="settings"><svg class="ic"><use href="#i-sliders"/></svg><span data-t="navSettings"></span></button>
+</nav>
+
+<div class="sheet" id="login" hidden><form id="loginForm" autocomplete="off">
+  <h3 data-t="login"></h3><p class="muted" data-t="loginText"></p>
+  <input id="loginCode" type="password" inputmode="numeric" required>
+  <p class="msg" id="loginMsg"></p>
+  <button class="btn primary block" type="submit" data-t="loginBtn"></button>
+  <button class="btn ghost block" type="button" id="loginLang"></button>
+</form></div>
+
+<div class="sheet" id="pinSheet" hidden><form id="pinForm" autocomplete="off">
+  <h3 data-t="pinTitle"></h3><p class="muted" data-t="pinText"></p>
+  <input id="pinCode" type="password" inputmode="numeric" maxlength="8" required>
+  <button class="btn primary block" type="submit" data-t="btnOk"></button>
+  <button class="btn ghost block" type="button" id="pinCancel" data-t="cancel"></button>
+</form></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var T = {
+ en: {
+  title:'Irrigation', subtitle:'4 quarters, 1 tank, 1 pump', ok:'Live', no:'Offline', wrong:'Wrong code',
+  navHome:'Overview', navBoards:'Boards', navSettings:'Settings',
+  heroOk:'All quarters are fine', heroWater:'Watering quarter {n}', heroAttn:'Needs attention', heroOff:'Power is off',
+  autoIsOn:'Automatic watering is on', autoIsOff:'Automatic watering is off, you decide', rainWait:'waiting for rain',
+  stopAll:'Stop everything', confirm:'Tap again to confirm',
+  system:'Water system', sysIdle:'Idle', sysFlow:'Water flowing', sysOff:'No power',
+  dgPower:'12 V power', dgTank:'Tank', dgPump:'Pump', lgWater:'Water flowing', lgPipe:'Pipe', lgPower:'Power line',
+  tTank:'Tank', tPower:'Power', tPump:'Pump', tRain:'Rain, 6 h', on:'On', off:'Off', running:'Running', stopped:'Stopped', offline:'Offline',
+  tankFullS:'Full', tankLowS:'Low, watering blocked', tankOkS:'Ready', noReading:'No reading', rainOffS:'Weather off', rainLikelyS:'Rain likely', rainNoS:'Dry forecast',
+  powerOnS:'Pump and valves ready', powerOffS:'Pump and valves off', pumpFeeds:'Feeding quarter {n}', pumpIdle:'Starts with watering',
+  quarter:'Quarter {n}', dry:'Needs water', wet:'Good', noSensor:'No sensor', watering:'Watering', moisture:'moisture',
+  waterNow:'Water now', stopWater:'Stop', addSensor:'Add sensor',
+  tank:'Water tank', kvFull:'Full at', kvStop:'Watering stops below', kvSensor:'Sensor to water',
+  power:'Power 12 V', powerOn:'On. The pump and valves can run.', powerOff:'Off. Nothing can run.', powerTurnOn:'Turn the switch on to allow watering', powerTurnOff:'Turn the switch off to cut the 12 V supply',
+  weather:'Rain forecast', rainLikely:'Rain is likely in the next 6 hours, so automatic watering waits.', rainNo:'Rain is unlikely in the next 6 hours.', rainOff:'Weather is off. Choose Internet in Settings to turn it on.',
+  activity:'Activity', thisSession:'since this page opened', logEmpty:'Nothing has happened yet.',
+  evConnected:'Connected to the hub', evPowerOn:'Power turned on', evPowerOff:'Power turned off', evWaterStart:'Watering started in quarter {n}', evWaterStop:'Watering stopped in quarter {n}',
+  evPumpLost:'Pump board went offline', evPumpBack:'Pump board is back online', evTankLow:'Tank fell below the stop level', evTankOk:'Tank is above the stop level again', evNewBoard:'New board {c} found', evBoardLost:'Board {c} went offline', evBoardBack:'Board {c} is back online', evRain:'Rain is likely, automatic watering waits',
+  alertTank:'The tank is low, so watering stopped. Fill the tank.', alertTankNo:'No tank reading. Check the tank board.', alertPump:'The pump board is not connected. Check its power.', alertPower:'Power is off. Turn it on to water.',
+  cmdSent:'Sent', cmdFail:'Not done. Check the power, the tank level and the pump board.', cmdOff:'Power is off. Turn it on first.',
+  boards:'Boards', boardsSub:'Every board prints its code in the Serial Monitor when it starts.', devNone:'No boards yet. Turn on each board near the hub.', newBoard:'Found, not added', online:'online', offlineD:'offline', age:'{s} s ago', addThis:'Add', remove:'Remove', removed:'Board removed',
+  addTitle:'Add a board', code:'Board code', role:'Board type', zone:'Quarter', add:'Add board', roleS:'Soil sensor', roleT:'Tank board', roleP:'Pump board', addOk:'Board added', addBad:'Check the code: a letter, a dash, then 4 characters (S-3FA1).',
+  pinTitle:'Enter the PIN', pinText:'Adding or removing a board needs the PIN.', pinBad:'Wrong PIN', btnOk:'Confirm', cancel:'Cancel',
+  login:'Enter the access code', loginText:'Ask the farm owner for the code.', loginBtn:'Open',
+  settings:'Settings', grpWater:'Watering', grpTank:'Tank', grpNet:'Internet',
+  sAuto:'Automatic watering', autoOff:'Off, I decide', autoOn:'On, water by itself', sDry:'Dry below (%)', sTarget:'Stop watering at (%)', sMv:'Longest watering (minutes)', sMp:'Longest pump run (minutes)', sRain:'Wait for rain above (%)',
+  sTl:'Stop watering when the tank is below (%)', sTf:'Tank is full at (%)',
+  mode:'Connection', modeLocal:'Local only, no internet', modeNet:'Internet (weather, outside use)',
+  scanBtn:'Search Wi-Fi networks', pickNet:'Choose your network', scanning:'Searching...', scanDone:'Found {n} networks. Choose yours.', scanNone:'No networks found. Try again.', openNet:'open',
+  sSsid:'Wi-Fi name', sPass:'Wi-Fi password', sLat:'Farm latitude', sLon:'Farm longitude', sSrv:'Server address, for use from outside',
+  save:'Save settings', saved:'Settings saved', saveBad:'Check the numbers. Dry must be below the stop level, and the tank stop level below full.',
+  capTank:'The sensor measures the water in the tank', capPower:'The generator gives 12 V power to the pump and valves',
+  langBtn:'ع'
+ },
+ ar: {
+  title:'الري', subtitle:'4 أرباع، خزان واحد، مضخة واحدة', ok:'مباشر', no:'غير متصل', wrong:'رمز خاطئ',
+  navHome:'نظرة عامة', navBoards:'اللوحات', navSettings:'الإعدادات',
+  heroOk:'كل الأرباع بخير', heroWater:'يُسقى الربع {n}', heroAttn:'يحتاج انتباهك', heroOff:'الكهرباء مطفأة',
+  autoIsOn:'السقي التلقائي مفعّل', autoIsOff:'السقي التلقائي متوقف، أنت تقرر', rainWait:'بانتظار المطر',
+  stopAll:'إيقاف كل شيء', confirm:'اضغط مرة ثانية للتأكيد',
+  system:'منظومة الماء', sysIdle:'متوقفة', sysFlow:'الماء يجري', sysOff:'بدون كهرباء',
+  dgPower:'كهرباء 12 فولت', dgTank:'الخزان', dgPump:'المضخة', lgWater:'ماء يجري', lgPipe:'أنبوب', lgPower:'خط الكهرباء',
+  tTank:'الخزان', tPower:'الكهرباء', tPump:'المضخة', tRain:'المطر، 6 ساعات', on:'تعمل', off:'مطفأة', running:'تعمل', stopped:'متوقفة', offline:'غير متصلة',
+  tankFullS:'ممتلئ', tankLowS:'منخفض، السقي ممنوع', tankOkS:'جاهز', noReading:'لا توجد قراءة', rainOffS:'الطقس متوقف', rainLikelyS:'المطر متوقع', rainNoS:'لا مطر متوقع',
+  powerOnS:'المضخة والصمامات جاهزة', powerOffS:'المضخة والصمامات مطفأة', pumpFeeds:'تسقي الربع {n}', pumpIdle:'تعمل مع السقي',
+  quarter:'الربع {n}', dry:'يحتاج ماء', wet:'جيد', noSensor:'بدون حساس', watering:'يُسقى', moisture:'رطوبة',
+  waterNow:'اسقِ الآن', stopWater:'أوقف', addSensor:'أضف حساس',
+  tank:'خزان الماء', kvFull:'ممتلئ عند', kvStop:'يتوقف السقي تحت', kvSensor:'من الحساس إلى الماء',
+  power:'كهرباء 12 فولت', powerOn:'مشغّلة. المضخة والصمامات جاهزة.', powerOff:'مطفأة. لا شيء يعمل.', powerTurnOn:'شغّل المفتاح للسماح بالسقي', powerTurnOff:'أطفئ المفتاح لقطع كهرباء 12 فولت',
+  weather:'توقع المطر', rainLikely:'المطر متوقع في الساعات الست القادمة، لذلك ينتظر السقي التلقائي.', rainNo:'المطر غير متوقع في الساعات الست القادمة.', rainOff:'الطقس متوقف. اختر الإنترنت من الإعدادات لتشغيله.',
+  activity:'السجل', thisSession:'منذ فتح الصفحة', logEmpty:'لم يحدث شيء بعد.',
+  evConnected:'تم الاتصال بالجهاز الرئيسي', evPowerOn:'تم تشغيل الكهرباء', evPowerOff:'تم إطفاء الكهرباء', evWaterStart:'بدأ السقي في الربع {n}', evWaterStop:'توقف السقي في الربع {n}',
+  evPumpLost:'انقطعت لوحة المضخة', evPumpBack:'عادت لوحة المضخة', evTankLow:'نزل الخزان تحت حد الإيقاف', evTankOk:'الخزان فوق حد الإيقاف من جديد', evNewBoard:'ظهرت لوحة جديدة {c}', evBoardLost:'انقطعت اللوحة {c}', evBoardBack:'عادت اللوحة {c}', evRain:'المطر متوقع، السقي التلقائي ينتظر',
+  alertTank:'الخزان منخفض فتوقف السقي. املأ الخزان.', alertTankNo:'لا توجد قراءة للخزان. افحص لوحة الخزان.', alertPump:'لوحة المضخة غير متصلة. افحص كهرباءها.', alertPower:'الكهرباء مطفأة. شغّلها لتسقي.',
+  cmdSent:'تم الإرسال', cmdFail:'لم يتم. افحص الكهرباء ومستوى الخزان ولوحة المضخة.', cmdOff:'الكهرباء مطفأة. شغّلها أولاً.',
+  boards:'اللوحات', boardsSub:'كل لوحة تطبع رمزها في Serial Monitor عند تشغيلها.', devNone:'لا توجد لوحات بعد. شغّل كل لوحة قرب الجهاز الرئيسي.', newBoard:'ظهرت، غير مضافة', online:'متصلة', offlineD:'غير متصلة', age:'قبل {s} ث', addThis:'أضف', remove:'إزالة', removed:'تمت إزالة اللوحة',
+  addTitle:'إضافة لوحة', code:'رمز اللوحة', role:'نوع اللوحة', zone:'الربع', add:'أضف اللوحة', roleS:'حساس تربة', roleT:'لوحة الخزان', roleP:'لوحة المضخة', addOk:'تمت إضافة اللوحة', addBad:'تحقق من الرمز: حرف ثم شرطة ثم 4 خانات (S-3FA1).',
+  pinTitle:'أدخل رمز PIN', pinText:'إضافة اللوحات أو إزالتها تحتاج رمز PIN.', pinBad:'رمز PIN غير صحيح', btnOk:'تأكيد', cancel:'إلغاء',
+  login:'أدخل رمز الدخول', loginText:'اطلب الرمز من صاحب المزرعة.', loginBtn:'افتح',
+  settings:'الإعدادات', grpWater:'السقي', grpTank:'الخزان', grpNet:'الإنترنت',
+  sAuto:'السقي التلقائي', autoOff:'متوقف، أنا أقرر', autoOn:'مفعّل، يسقي وحده', sDry:'جاف إذا كانت أقل من (%)', sTarget:'أوقف السقي عند (%)', sMv:'أطول مدة سقي (دقيقة)', sMp:'أطول تشغيل للمضخة (دقيقة)', sRain:'انتظر المطر إذا زاد احتماله عن (%)',
+  sTl:'أوقف السقي إذا نزل الخزان تحت (%)', sTf:'الخزان ممتلئ عند (%)',
+  mode:'طريقة الاتصال', modeLocal:'محلي فقط، بدون إنترنت', modeNet:'إنترنت (الطقس والاستخدام من الخارج)',
+  scanBtn:'ابحث عن شبكات الواي فاي', pickNet:'اختر شبكتك', scanning:'جارٍ البحث...', scanDone:'وُجدت {n} شبكة. اختر شبكتك.', scanNone:'لم تُوجد شبكات. حاول مرة أخرى.', openNet:'مفتوحة',
+  sSsid:'اسم شبكة الواي فاي', sPass:'كلمة مرور الواي فاي', sLat:'خط عرض المزرعة', sLon:'خط طول المزرعة', sSrv:'عنوان السيرفر، للاستخدام من الخارج',
+  save:'احفظ الإعدادات', saved:'تم حفظ الإعدادات', saveBad:'تحقق من الأرقام. حد الجفاف أقل من حد الإيقاف، وإيقاف الخزان أقل من الامتلاء.',
+  capTank:'الحساس يقيس الماء في الخزان', capPower:'المولدة تعطي كهرباء 12 فولت للمضخة والصمامات',
+  langBtn:'EN'
+ }
+};
+
+var K = '', LANG = 'en', TAB = 'home', THEME = '';
+try { K = localStorage.getItem('irr_code') || ''; LANG = localStorage.getItem('irr_lang') || 'en'; TAB = localStorage.getItem('irr_tab') || 'home'; THEME = localStorage.getItem('irr_theme') || ''; } catch (e) {}
+var DATA = null, PREV = null, cfgFilled = false, arm = null, armTimer = null, boardsKey = '', pinCb = null, toastTimer = null, latency = 0;
+var HIST = {1: [], 2: [], 3: [], 4: []}, LOG = [];
+var CIRC = 2 * Math.PI * 40;
+
+function $(id) { return document.getElementById(id); }
+function tr(k, p) {
+  var s = (T[LANG] && T[LANG][k]) || T.en[k] || k;
+  if (p) Object.keys(p).forEach(function (a) { s = s.split('{' + a + '}').join(p[a]); });
+  return s;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function txt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function toast(m, kind) {
+  var t = $('toast'); t.textContent = m; t.className = 'toast show ' + (kind || '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+}
+function msg(id, m, kind) { var e = $(id); e.textContent = m; e.className = 'msg ' + (kind || ''); }
+function cls(el, name, on) { el.classList.toggle(name, !!on); }
+
+/* ---------- language, theme, tabs ---------- */
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = tr(e.getAttribute('data-t')); });
+  txt($('langBtn'), tr('langBtn')); txt($('loginLang'), tr('langBtn'));
+  $('langBtn').setAttribute('aria-label', LANG === 'ar' ? 'English' : 'العربية');
+  buildQuarters(); buildValves(); boardsKey = '';
+  renderLog();
+  if (DATA) render(DATA);
+}
+function toggleLang() { LANG = LANG === 'en' ? 'ar' : 'en'; store('irr_lang', LANG); applyLang(); }
+function isDark() { return THEME ? THEME === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function applyTheme() {
+  if (THEME) document.documentElement.setAttribute('data-theme', THEME); else document.documentElement.removeAttribute('data-theme');
+  $('themeBtn').innerHTML = '<svg class="ic"><use href="#' + (isDark() ? 'i-sun' : 'i-moon') + '"/></svg>';
+  $('themeBtn').setAttribute('aria-label', isDark() ? 'Light' : 'Dark');
+}
+function showTab(t) {
+  TAB = t; store('irr_tab', t);
+  document.querySelectorAll('.view').forEach(function (v) { v.hidden = v.id !== 'v-' + t; });
+  document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-tab') === t ? 'page' : 'false'); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- system diagram ---------- */
+var VY = [30, 90, 150, 210];
+function buildValves() {
+  var h = '';
+  for (var i = 0; i < 4; i++) {
+    var y = VY[i];
+    h += '<path class="valve" id="dv' + (i + 1) + '" d="M246 ' + (y - 8) + 'L262 ' + (y + 8) + 'V' + (y - 8) + 'L246 ' + (y + 8) + 'Z"/>' +
+      '<rect class="plot-r" id="dp' + (i + 1) + '" x="308" y="' + (y - 24) + '" width="104" height="48" rx="9"/>' +
+      '<text class="plot-tx" x="318" y="' + (y - 4) + '">' + esc(tr('quarter', {n: i + 1})) + '</text>' +
+      '<text class="plot-sm num" id="dpt' + (i + 1) + '" x="318" y="' + (y + 13) + '"></text>';
+  }
+  $('valves').innerHTML = h;
+}
+function soilColor(p) {
+  if (p < 0) return 'var(--pipe)';
+  var m = Math.max(0, Math.min(100, p * 1.6));
+  return 'color-mix(in srgb, var(--soil-wet) ' + m + '%, var(--soil-dry))';
+}
+function renderDiagram(j) {
+  var w = j.watering, t = j.tank.p;
+  cls($('fA'), 'on', !!w); cls($('fB'), 'on', !!w);
+  for (var n = 1; n <= 4; n++) {
+    var q = j.quarters[n - 1], s = q.paired ? q.soil : -1;
+    cls($('fM' + n), 'on', w === n);
+    cls($('dv' + n), 'open', w === n || (j.pump.valves || '').charAt(n - 1) === '1');
+    var r = $('dp' + n); r.style.fill = soilColor(s); cls(r, 'active', w === n);
+    txt($('dpt' + n), !q.paired ? tr('noSensor') : s < 0 ? '--' : s + '% ' + tr('moisture'));
+  }
+  var hgt = t < 0 ? 0 : 126 * t / 100;
+  $('dgWater').setAttribute('y', String(188 - hgt)); $('dgWater').setAttribute('height', String(hgt));
+  txt($('dgTankV'), t < 0 ? '--' : t + '%');
+  cls($('pumpG').parentNode, 'running', j.pump.ok && j.pump.on);
+  cls($('pwrNode').parentNode, 'powered', !!j.power);
+  cls($('wire'), 'on', !!j.power);
+  txt($('dgPwr'), j.power ? tr('on') : tr('off'));
+  var b = $('sysBadge');
+  b.className = 'badge ' + (!j.power ? '' : w ? 'water' : 'leaf');
+  txt(b, !j.power ? tr('sysOff') : w ? tr('sysFlow') : tr('sysIdle'));
+}
+
+/* ---------- quarters ---------- */
+function buildQuarters() {
+  var h = '';
+  for (var n = 1; n <= 4; n++) {
+    h += '<article class="card q" id="q' + n + '"><div class="q-h"><b>' + esc(tr('quarter', {n: n})) + '</b><span class="badge" id="qb' + n + '"></span></div>' +
+      '<div class="ring"><svg viewBox="0 0 96 96"><circle class="trk" cx="48" cy="48" r="40"/><circle class="val" id="qr' + n + '" cx="48" cy="48" r="40" stroke-dasharray="0 999"/>' +
+      '<line class="tick" id="qtd' + n + '"/><line class="tick" id="qtt' + n + '"/></svg>' +
+      '<div><strong class="num" id="qv' + n + '">--</strong><em>' + esc(tr('moisture')) + '</em></div></div>' +
+      '<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none"><path id="qs' + n + '" d=""/></svg>' +
+      '<button class="btn sm" type="button" id="qa' + n + '"></button></article>';
+  }
+  $('quarters').innerHTML = h;
+}
+function tick(id, pct) {
+  var a = (pct / 100) * 2 * Math.PI, el = $(id);
+  el.setAttribute('x1', 48 + 34 * Math.cos(a)); el.setAttribute('y1', 48 + 34 * Math.sin(a));
+  el.setAttribute('x2', 48 + 46 * Math.cos(a)); el.setAttribute('y2', 48 + 46 * Math.sin(a));
+}
+function sparkPath(h) {
+  if (h.length < 2) return '';
+  var mn = Math.min.apply(null, h) - 2, mx = Math.max.apply(null, h) + 2, d = '';
+  h.forEach(function (v, i) { d += (i ? 'L' : 'M') + (i * 100 / (h.length - 1)).toFixed(1) + ' ' + (26 - (v - mn) / (mx - mn) * 24).toFixed(1); });
+  return d;
+}
+function renderQuarter(j, n) {
+  var q = j.quarters[n - 1], s = q.soil, has = q.paired && s >= 0, busy = q.watering, dry = has && s < j.settings.dry;
+  var el = $('q' + n);
+  el.className = 'card q' + (busy ? ' watering' : '') + (dry ? ' dry' : '') + (!q.paired ? ' none' : '');
+  $('qr' + n).setAttribute('stroke-dasharray', (has ? CIRC * s / 100 : 0).toFixed(1) + ' 999');
+  tick('qtd' + n, j.settings.dry); tick('qtt' + n, j.settings.target);
+  txt($('qv' + n), has ? s + '%' : '--');
+  var b = $('qb' + n);
+  b.className = 'badge ' + (busy ? 'water' : !q.paired ? '' : dry ? 'amber' : has ? 'leaf' : '');
+  txt(b, busy ? tr('watering') : !q.paired ? tr('noSensor') : !has ? tr('noReading') : dry ? tr('dry') : tr('wet'));
+  $('qs' + n).setAttribute('d', sparkPath(HIST[n]));
+  var a = $('qa' + n);
+  if (busy) { a.className = 'btn sm danger'; txt(a, tr('stopWater')); a.disabled = false; a.onclick = function () { cmd('STOP'); }; }
+  else if (!q.paired) { a.className = 'btn sm ghost'; txt(a, tr('addSensor')); a.disabled = false; a.onclick = function () { showTab('boards'); }; }
+  else {
+    a.className = 'btn sm primary'; txt(a, tr('waterNow'));
+    a.disabled = !j.power || !j.pump.ok || (j.watering && j.watering !== n);
+    a.onclick = function () { cmd('W' + n); };
+  }
+}
+
+/* ---------- activity log (built in the browser from changes it sees) ---------- */
+function addLog(key, p, kind) { LOG.unshift({t: new Date(), key: key, p: p || {}, kind: kind || ''}); if (LOG.length > 60) LOG.pop(); }
+function diff(a, b) {
+  if (!a) { addLog('evConnected', null, 'leaf'); return; }
+  if (a.power !== b.power) addLog(b.power ? 'evPowerOn' : 'evPowerOff', null, 'amber');
+  if (a.watering !== b.watering) {
+    if (a.watering) addLog('evWaterStop', {n: a.watering}, '');
+    if (b.watering) addLog('evWaterStart', {n: b.watering}, 'water');
+  }
+  if (a.pump.ok !== b.pump.ok) addLog(b.pump.ok ? 'evPumpBack' : 'evPumpLost', null, b.pump.ok ? 'leaf' : 'bad');
+  var tl = b.settings.tl, al = a.tank.p >= 0 && a.tank.p < tl, bl = b.tank.p >= 0 && b.tank.p < tl;
+  if (al !== bl) addLog(bl ? 'evTankLow' : 'evTankOk', null, bl ? 'bad' : 'leaf');
+  if (!a.rain.likely && b.rain.likely) addLog('evRain', null, 'water');
+  var old = {}; a.devices.forEach(function (d) { old[d.code] = d; });
+  b.devices.forEach(function (d) {
+    var o = old[d.code];
+    if (!o) { if (!d.paired) addLog('evNewBoard', {c: d.code}, 'amber'); }
+    else if (o.ok !== d.ok) addLog(d.ok ? 'evBoardBack' : 'evBoardLost', {c: d.code}, d.ok ? 'leaf' : 'bad');
+  });
+}
+function hhmmss(d) { return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (x) { return ('0' + x).slice(-2); }).join(':'); }
+function renderLog() {
+  var h = LOG.slice(0, 30).map(function (e) {
+    return '<li class="' + e.kind + '"><time>' + hhmmss(e.t) + '</time><i class="dot"></i><span>' + esc(tr(e.key, e.p)) + '</span></li>';
+  }).join('');
+  $('log').innerHTML = h || '<li class="empty">' + esc(tr('logEmpty')) + '</li>';
+}
+
+/* ---------- main render ---------- */
+function tile(id, val, sub, dim) {
+  var e = $(id); txt(e.querySelector('b'), val); txt(e.querySelector('small'), sub); cls(e, 'dim', dim);
+}
+function render(j) {
+  diff(PREV, j); PREV = DATA = j;
+  for (var n = 1; n <= 4; n++) {
+    var q = j.quarters[n - 1];
+    if (q.paired && q.soil >= 0) { HIST[n].push(q.soil); if (HIST[n].length > 40) HIST[n].shift(); }
+  }
+  var lk = $('link'); lk.className = 'link on'; txt($('linkTxt'), tr('ok')); txt($('linkMs'), latency ? latency + ' ms' : '');
+  var t = j.tank, s = j.settings, low = t.p >= 0 && t.p < s.tl;
+
+  var al = [];
+  if (!j.power) al.push(['', tr('alertPower')]);
+  if (t.p < 0) al.push(['', tr('alertTankNo')]); else if (low) al.push(['bad', tr('alertTank')]);
+  if (!j.pump.ok) al.push(['bad', tr('alertPump')]);
+  var ah = al.map(function (a) { return '<div class="alert ' + a[0] + '"><svg class="ic"><use href="#i-alert"/></svg><span>' + esc(a[1]) + '</span></div>'; }).join('');
+  if ($('alerts').innerHTML !== ah) $('alerts').innerHTML = ah;
+
+  txt($('heroTitle'), j.watering ? tr('heroWater', {n: j.watering}) : !j.power ? tr('heroOff') : al.length ? tr('heroAttn') : tr('heroOk'));
+  txt($('heroSub'), (s.auto ? tr('autoIsOn') : tr('autoIsOff')) + (s.auto && j.rain.likely ? ', ' + tr('rainWait') : ''));
+  var sa = $('stopAll'); cls(sa, 'armed', arm === 'all'); txt($('stopAllTxt'), arm === 'all' ? tr('confirm') : tr('stopAll'));
+
+  renderDiagram(j);
+  var rOn = j.rain.on && j.rain.pct >= 0;
+  tile('tTank', t.p < 0 ? '--' : t.p + '%', t.p < 0 ? tr('noReading') : t.full ? tr('tankFullS') : low ? tr('tankLowS') : tr('tankOkS'), t.p < 0);
+  tile('tPower', j.power ? tr('on') : tr('off'), j.power ? tr('powerOnS') : tr('powerOffS'), !j.power);
+  tile('tPump', !j.pump.ok ? tr('offline') : j.pump.on ? tr('running') : tr('stopped'), j.watering ? tr('pumpFeeds', {n: j.watering}) : tr('pumpIdle'), !j.pump.ok || !j.pump.on);
+  tile('tRain', rOn ? j.rain.pct + '%' : '--', !rOn ? tr('rainOffS') : j.rain.likely ? tr('rainLikelyS') : tr('rainNoS'), !rOn);
+  for (n = 1; n <= 4; n++) renderQuarter(j, n);
+
+  txt($('tankV'), t.p < 0 ? '--' : t.p + '%');
+  $('tankFill').style.height = (t.p < 0 ? 0 : t.p) + '%';
+  $('lvHi').style.bottom = s.tf + '%'; $('lvLo').style.bottom = s.tl + '%';
+  txt($('kvFull'), s.tf + '%'); txt($('kvStop'), s.tl + '%'); txt($('kvSensor'), t.d > 0 ? t.d + ' cm' : '--');
+  var tb = $('tankBadge'); tb.className = 'badge ' + (t.full ? 'water' : low ? 'bad' : t.p < 0 ? '' : 'leaf');
+  txt(tb, t.p < 0 ? tr('noReading') : t.full ? tr('tankFullS') : low ? tr('tankLowS') : tr('tankOkS'));
+  $('vessel').setAttribute('aria-label', tr('tank') + ' ' + (t.p < 0 ? '--' : t.p + '%'));
+
+  var pb = $('powerBtn');
+  cls(pb, 'on', j.power); cls(pb, 'armed', arm === 'power');
+  pb.setAttribute('aria-checked', j.power ? 'true' : 'false'); pb.setAttribute('aria-label', tr('power'));
+  txt($('powerState'), j.power ? tr('powerOn') : tr('powerOff'));
+  var ph = $('powerHint'); ph.className = 'hint' + (arm === 'power' ? ' armed' : '');
+  txt(ph, arm === 'power' ? tr('confirm') : j.power ? tr('powerTurnOff') : tr('powerTurnOn'));
+
+  txt($('wPct'), rOn ? j.rain.pct + '%' : '--');
+  txt($('wText'), !rOn ? tr('rainOff') : j.rain.likely ? tr('rainLikely') : tr('rainNo'));
+  var rb = $('rainbar'); cls(rb, 'likely', rOn && j.rain.likely);
+  rb.hidden = !rOn;
+  if (rOn && !rb.children.length) rb.innerHTML = new Array(13).join('<i></i>');
+  if (rOn) Array.prototype.forEach.call(rb.children, function (b, i) {
+    var f = Math.max(0.08, Math.sin((i + 2) / 13 * Math.PI)) * j.rain.pct;
+    b.style.height = Math.max(4, f) + '%';
+  });
+
+  renderLog();
+  renderBoards(j.devices);
+  if (!cfgFilled) fillCfg(s);
+}
+
+/* ---------- boards ---------- */
+function renderBoards(list) {
+  var key = list.map(function (x) { return x.code + x.paired + x.zone + x.ok; }).join('|') + LANG;
+  if (key !== boardsKey) {
+    boardsKey = key;
+    $('devices').innerHTML = !list.length ? '<p class="empty">' + esc(tr('devNone')) + '</p>' : list.map(function (x) {
+      var role = x.role === 'S' ? tr('roleS') : x.role === 'T' ? tr('roleT') : tr('roleP');
+      var icon = x.role === 'S' ? 'i-leaf' : x.role === 'T' ? 'i-drop' : 'i-pump';
+      var where = !x.paired ? '<span>' + esc(tr('newBoard')) + '</span>'
+        : '<span>' + esc(role) + '</span>' + (x.role === 'S' ? '<span>' + esc(tr('quarter', {n: x.zone})) + '</span>' : '');
+      return '<div class="dev' + (x.paired ? '' : ' new') + '"><span class="dev-ic"><svg class="ic"><use href="#' + icon + '"/></svg></span>' +
+        '<div class="dev-m"><div class="dev-code">' + esc(x.code) + '</div>' +
+        '<div class="dev-s">' + where + '<span><i class="st' + (x.ok ? ' on' : '') + '"></i>' + esc(x.ok ? tr('online') : tr('offlineD')) + '</span>' +
+        '<span class="num" id="age_' + esc(x.code) + '"></span></div></div>' +
+        (x.paired ? '<button class="btn ghost sm" type="button" data-remove="' + esc(x.code) + '">' + esc(tr('remove')) + '</button>'
+                  : '<button class="btn primary sm" type="button" data-prefill="' + esc(x.code) + '">' + esc(tr('addThis')) + '</button>') + '</div>';
+    }).join('');
+  }
+  list.forEach(function (x) { txt($('age_' + x.code), tr('age', {s: x.ageS})); });
+}
+function syncZone() { $('zoneWrap').hidden = $('addRole').value !== 'S'; }
+function askPin(cb) { pinCb = cb; $('pinCode').value = ''; $('pinSheet').hidden = false; setTimeout(function () { $('pinCode').focus(); }, 60); }
+function addBoard() {
+  var code = $('addCode').value.trim().toUpperCase(), role = $('addRole').value, zone = $('addZone').value;
+  if (!/^[STP]-[0-9A-F]{4}$/.test(code) || code.charAt(0) !== role) { msg('addMsg', tr('addBad'), 'bad'); return; }
+  askPin(function (pin) {
+    api('/api/pair?code=' + encodeURIComponent(code) + '&z=' + (role === 'S' ? zone : 1) + '&pin=' + encodeURIComponent(pin))
+      .then(function () { msg('addMsg', tr('addOk'), 'ok'); $('addCode').value = ''; boardsKey = ''; refresh(); })
+      .catch(function (e) { msg('addMsg', e.message === 'wrong pin' ? tr('pinBad') : e.message, 'bad'); });
+  });
+}
+function removeBoard(code) {
+  askPin(function (pin) {
+    api('/api/pair?code=' + encodeURIComponent(code) + '&z=0&pin=' + encodeURIComponent(pin))
+      .then(function () { toast(tr('removed')); boardsKey = ''; refresh(); })
+      .catch(function (e) { toast(e.message === 'wrong pin' ? tr('pinBad') : e.message, 'bad'); });
+  });
+}
+
+/* ---------- settings ---------- */
+function fillCfg(s) {
+  cfgFilled = true;
+  $('s_dry').value = s.dry; $('s_tgt').value = s.target; $('s_mv').value = s.mv; $('s_mp').value = s.mp;
+  $('s_tl').value = s.tl; $('s_tf').value = s.tf; $('s_rain').value = s.rain; $('s_auto').value = s.auto;
+  $('s_mode').value = s.mode; $('s_ssid').value = s.ssid; $('s_lat').value = s.lat; $('s_lon').value = s.lon; $('s_srv').value = s.srv || '';
+}
+function saveCfg() {
+  var v = {
+    dry: +$('s_dry').value, tgt: +$('s_tgt').value, mv: +$('s_mv').value, mp: +$('s_mp').value,
+    tl: +$('s_tl').value, tf: +$('s_tf').value, rain: +$('s_rain').value, auto: +$('s_auto').value,
+    mode: +$('s_mode').value, ssid: $('s_ssid').value, pass: $('s_pass').value, lat: $('s_lat').value, lon: $('s_lon').value,
+    srv: $('s_srv').value.trim()
+  };
+  if (!(v.dry > 0 && v.dry < v.tgt && v.tgt <= 100 && v.tl > 0 && v.tl < v.tf && v.tf <= 100)) { msg('cfgMsg', tr('saveBad'), 'bad'); return; }
+  var q = Object.keys(v).map(function (k) { return k + '=' + encodeURIComponent(v[k]); }).join('&');
+  api('/api/config?' + q).then(function () { msg('cfgMsg', '', ''); toast(tr('saved')); $('s_pass').value = ''; cfgFilled = false; refresh(); })
+    .catch(function (e) { msg('cfgMsg', e.message, 'bad'); });
+}
+function scanWifi() {
+  msg('cfgMsg', tr('scanning'), '');
+  api('/api/scan').then(function (t) {
+    var list = JSON.parse(t), sel = $('s_scan');
+    sel.innerHTML = '';
+    var first = document.createElement('option'); first.value = ''; first.textContent = tr('pickNet'); sel.appendChild(first);
+    list.forEach(function (n) {
+      var o = document.createElement('option'); o.value = n.s;
+      o.textContent = n.s + '  (' + n.r + ' dBm' + (n.o ? ', ' + tr('openNet') : '') + ')';
+      sel.appendChild(o);
+    });
+    sel.hidden = !list.length;
+    msg('cfgMsg', list.length ? tr('scanDone', {n: list.length}) : tr('scanNone'), '');
+  }).catch(function (e) { msg('cfgMsg', e.message, 'bad'); });
+}
+
+/* ---------- talking to the hub ---------- */
+function api(path) {
+  var sep = path.indexOf('?') < 0 ? '?' : '&';
+  return fetch(path + sep + 'k=' + encodeURIComponent(K), {cache: 'no-store'}).then(function (r) {
+    if (r.status === 403) { showLogin(true); throw new Error(tr('wrong')); }
+    if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('Error ' + r.status)); });
+    return r.text();
+  });
+}
+function refresh() {
+  if (!$('login').hidden) return;
+  if (!K) { showLogin(false); return; }
+  var t0 = performance.now();
+  api('/api/state').then(function (t) { latency = Math.round(performance.now() - t0); render(JSON.parse(t)); })
+    .catch(function (e) { $('link').className = 'link'; txt($('linkTxt'), e.message === tr('wrong') ? tr('wrong') : tr('no')); txt($('linkMs'), ''); });
+}
+function cmd(c) {
+  api('/api/cmd?c=' + c).then(function () { toast(tr('cmdSent')); setTimeout(refresh, 600); })
+    .catch(function (e) { toast(e.message.indexOf('power') >= 0 ? tr('cmdOff') : tr('cmdFail'), 'bad'); });
+}
+/* dangerous controls need two taps within 4 seconds */
+function armed(key, fn) {
+  clearTimeout(armTimer);
+  if (arm === key) { arm = null; fn(); }
+  else { arm = key; armTimer = setTimeout(function () { arm = null; if (DATA) render(DATA); }, 4000); }
+  if (DATA) render(DATA);
+}
+function showLogin(bad) {
+  $('login').hidden = false;
+  msg('loginMsg', bad ? tr('wrong') : '', bad ? 'bad' : '');
+  setTimeout(function () { $('loginCode').focus(); }, 60);
+}
+
+/* ---------- events ---------- */
+$('langBtn').onclick = toggleLang;
+$('loginLang').onclick = toggleLang;
+$('themeBtn').onclick = function () { THEME = isDark() ? 'light' : 'dark'; store('irr_theme', THEME); applyTheme(); };
+document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { showTab(b.getAttribute('data-tab')); }; });
+$('stopAll').onclick = function () { armed('all', function () { cmd('ALL'); }); };
+$('powerBtn').onclick = function () {
+  if (!DATA) return;
+  var on = !DATA.power;
+  armed('power', function () {
+    api('/api/power?on=' + (on ? 1 : 0)).then(function () { toast(tr('cmdSent')); setTimeout(refresh, 400); })
+      .catch(function () { toast(tr('cmdFail'), 'bad'); });
+  });
+};
+$('devices').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.getAttribute('data-remove')) removeBoard(b.getAttribute('data-remove'));
+  if (b.getAttribute('data-prefill')) {
+    var c = b.getAttribute('data-prefill');
+    $('addCode').value = c; $('addRole').value = c.charAt(0); syncZone();
+    $('addCard').scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+});
+$('addCode').addEventListener('input', function () {
+  var c = this.value.trim().toUpperCase().charAt(0);
+  if (c === 'S' || c === 'T' || c === 'P') { $('addRole').value = c; syncZone(); }
+});
+$('addRole').onchange = syncZone;
+$('addBtn').onclick = addBoard;
+$('saveBtn').onclick = saveCfg;
+$('scanBtn').onclick = scanWifi;
+$('s_scan').onchange = function () { if (this.value) $('s_ssid').value = this.value; };
+$('loginForm').onsubmit = function (e) {
+  e.preventDefault();
+  K = $('loginCode').value.trim(); store('irr_code', K);
+  $('login').hidden = true; $('loginCode').value = '';
+  refresh();
+};
+$('pinForm').onsubmit = function (e) {
+  e.preventDefault();
+  var p = $('pinCode').value; $('pinSheet').hidden = true;
+  var cb = pinCb; pinCb = null; if (cb) cb(p);
+};
+$('pinCancel').onclick = function () { $('pinSheet').hidden = true; pinCb = null; };
+
+applyTheme();
+applyLang();
+syncZone();
+showTab(TAB);
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
